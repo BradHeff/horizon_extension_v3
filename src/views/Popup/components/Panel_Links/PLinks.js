@@ -10,6 +10,78 @@ import outlook from "../../assets/images/outlook.png";
 import PAT from "../../assets/images/PAT.png";
 import pcs from "../../assets/images/pcschool.png";
 
+const STUDENT_LINKS = [
+	{ name: "Canvas", url: "https://canvas.horizon.sa.edu.au", icon: canvas },
+	{ name: "Outlook", url: "https://outlook.office365.com", icon: outlook },
+	{
+		name: "Open Access Student Links",
+		url: "https://www.openaccess.edu.au/students/student-links",
+		icon: oac,
+	},
+	{ name: "PAT Testing", url: "https://oars.acer.edu.au/8496", icon: PAT },
+];
+
+const TEACHER_LINKS_LEFT = [
+	{ name: "Canvas", url: "https://canvas.horizon.sa.edu.au", icon: canvas },
+	{ name: "Edupage", url: "https://horizoncs.edupage.org/", icon: edupage },
+	{
+		name: "TASS Admin",
+		url: "https://horizon.sa.tass.cloud/tassweb/index.cfm",
+		icon: pcs,
+	},
+	{ name: "TASS Kiosk", url: "https://horizon.sa.tass.cloud/kiosk", icon: pcs },
+	{
+		name: "Naplan Admin",
+		url: "https://administration.assessform.edu.au/auth/login",
+		icon: naplan,
+	},
+];
+
+const TEACHER_LINKS_RIGHT = [
+	{ name: "Google Calendar", url: "https://calendar.google.com/", icon: gcal },
+	{ name: "Outlook", url: "https://outlook.office365.com", icon: outlook },
+	{
+		name: "Daybook",
+		url: "https://docs.google.com/document/d/1Sgu-3RMNhVYSMuxpoOIR6PlLJXGbs1gcAgxFSVVkgh8/edit",
+		icon: daybook,
+	},
+	{
+		name: "Classwize Login",
+		url: "https://classroom.au-1.familyzone.io/login",
+		icon: classwize,
+	},
+];
+
+const loadCustomLinks = (group) => {
+	try {
+		const links = JSON.parse(localStorage.getItem(`customLinks_${group}`) || "[]");
+		return Array.isArray(links) ? links : [];
+	} catch (e) {
+		return [];
+	}
+};
+
+// The whole row is the link: icon, label, padding and the empty space to the
+// right all open the page, so a click anywhere on the row works.
+const LinkRow = ({ name, url, icon }) => (
+	<li className="list-group-item link-row">
+		<a href={url} target="_blank" rel="noreferrer" title={name}>
+			{icon ? (
+				<img className="link-icon" src={icon} alt="" width="16" height="16" />
+			) : (
+				<span className="link-icon link-icon-custom" aria-hidden="true">
+					🔗
+				</span>
+			)}
+			<span className="link-label">{name}</span>
+		</a>
+	</li>
+);
+
+const CustomHeading = () => (
+	<li className="list-group-item custom-links-heading">CUSTOM LINKS</li>
+);
+
 const PLinks = (props) => {
 	return (
 		<div className="col-6 pl-0">
@@ -29,379 +101,59 @@ const PLinks = (props) => {
 };
 
 const Student = () => {
-	const customLinks = JSON.parse(
-		localStorage.getItem("customLinks_Students") || "[]"
-	);
+	const customLinks = loadCustomLinks("Students");
 
 	return (
-		<ul className="list-group list-group-flush">
-			<li className="list-group-item d-flex align-items-center">
-				<img className="mr-2" src={canvas} alt="HCS" />
-				<a
-					href="https://canvas.horizon.sa.edu.au"
-					rel="noreferrer"
-					target="_blank"
-				>
-					Canvas
-				</a>
-			</li>
-
-			<li className="list-group-item d-flex align-items-center">
-				<img
-					className="mr-2"
-					src={outlook}
-					alt="HCS"
-					height="16px"
-					width="16px"
-				/>
-				<a
-					href="https://outlook.office365.com"
-					rel="noreferrer"
-					target="_blank"
-				>
-					Outlook
-				</a>
-			</li>
-
-			<li className="list-group-item d-flex align-items-center">
-				<img
-					className="mr-2"
-					src={oac}
-					alt="HCS"
-					height="16px"
-					width="16px"
-				/>
-				<a
-					href="https://www.openaccess.edu.au/students/student-links"
-					rel="noreferrer"
-					target="_blank"
-				>
-					Open Access Student Links
-				</a>
-			</li>
-
-			<li className="list-group-item d-flex align-items-center">
-				<img
-					className="mr-2"
-					src={PAT}
-					alt="HCS"
-					height="16px"
-					width="16px"
-				/>
-				<a
-					href="https://oars.acer.edu.au/8496"
-					rel="noreferrer"
-					target="_blank"
-				>
-					PAT Testing
-				</a>
-			</li>
-
-			{customLinks.length > 0 && (
-				<>
-					<li
-						className="list-group-item"
-						style={{
-							backgroundColor: "#f8f9fa",
-							fontWeight: "bold",
-							fontSize: "12px",
-							color: "#666",
-						}}
-					>
-						CUSTOM LINKS
-					</li>
-					{customLinks.map((link) => (
-						<li
-							key={link.id}
-							className="list-group-item d-flex align-items-center"
-						>
-							<div
-								className="mr-2"
-								style={{
-									width: "16px",
-									height: "16px",
-									backgroundColor: "#667eea",
-									borderRadius: "3px",
-									display: "flex",
-									alignItems: "center",
-									justifyContent: "center",
-								}}
-							>
-								<span
-									style={{
-										color: "white",
-										fontSize: "10px",
-										fontWeight: "bold",
-									}}
-								>
-									🔗
-								</span>
-							</div>
-							<a href={link.url} rel="noreferrer" target="_blank">
-								{link.name}
-							</a>
-						</li>
-					))}
-				</>
-			)}
+		<ul className="list-group list-group-flush link-list">
+			{STUDENT_LINKS.map((link) => (
+				<LinkRow key={link.name} {...link} />
+			))}
+			{customLinks.length > 0 && <CustomHeading />}
+			{customLinks.map((link) => (
+				<LinkRow key={link.id} name={link.name} url={link.url} />
+			))}
 		</ul>
 	);
 };
 
 const Teacher = () => {
-	const customLinks = JSON.parse(
-		localStorage.getItem("customLinks_Teachers") || "[]"
-	);
+	const customLinks = loadCustomLinks("Teachers");
+	const half = Math.ceil(customLinks.length / 2);
 
 	return (
-		<div
-			className="d-flex justify-content-center"
-			style={{ whiteSpace: "nowrap" }}
-		>
-			<ul className="list-group list-group-flush">
-				<li className="list-group-item d-flex align-items-center">
-					<img className="mr-2" src={canvas} alt="HCS" />
-					<a
-						href="https://canvas.horizon.sa.edu.au"
-						rel="noreferrer"
-						target="_blank"
-					>
-						Canvas
-					</a>
-				</li>
-				<li className="list-group-item d-flex align-items-center">
-					<img
-						className="mr-2"
-						src={edupage}
-						alt="HCS"
-						height="16px"
-						width="16px"
-					/>
-					<a
-						href="https://horizoncs.edupage.org/"
-						rel="noreferrer"
-						target="_blank"
-					>
-						Edupage
-					</a>
-				</li>
-
-				<li className="list-group-item d-flex align-items-center">
-					<img
-						className="mr-2"
-						src={pcs}
-						alt="HCS"
-						height="16px"
-						width="16px"
-					/>
-					<a
-						href="https://horizon.sa.tass.cloud/tassweb/index.cfm"
-						rel="noreferrer"
-						target="_blank"
-					>
-						TASS Admin
-					</a>
-				</li>
-
-				<li className="list-group-item d-flex align-items-center">
-					<img
-						className="mr-2"
-						src={pcs}
-						alt="HCS"
-						height="16px"
-						width="16px"
-					/>
-					<a
-						href="https://horizon.sa.tass.cloud/kiosk"
-						rel="noreferrer"
-						target="_blank"
-					>
-						TASS Kiosk
-					</a>
-				</li>
-
-				<li className="list-group-item d-flex align-items-center">
-					<img
-						className="mr-2"
-						src={naplan}
-						alt="HCS"
-						height="16px"
-						width="16px"
-					/>
-					<a
-						href="https://administration.assessform.edu.au/auth/login"
-						rel="noreferrer"
-						target="_blank"
-					>
-						Naplan Admin
-					</a>
-				</li>
-
-				{customLinks.length > 0 && (
-					<>
-						<li
-							className="list-group-item"
-							style={{
-								backgroundColor: "#f8f9fa",
-								fontWeight: "bold",
-								fontSize: "12px",
-								color: "#666",
-							}}
-						>
-							CUSTOM LINKS
-						</li>
-						{customLinks
-							.slice(0, Math.ceil(customLinks.length / 2))
-							.map((link) => (
-								<li
-									key={link.id}
-									className="list-group-item d-flex align-items-center"
-								>
-									<div
-										className="mr-2"
-										style={{
-											width: "16px",
-											height: "16px",
-											backgroundColor: "#667eea",
-											borderRadius: "3px",
-											display: "flex",
-											alignItems: "center",
-											justifyContent: "center",
-										}}
-									>
-										<span
-											style={{
-												color: "white",
-												fontSize: "10px",
-												fontWeight: "bold",
-											}}
-										>
-											🔗
-										</span>
-									</div>
-									<a
-										href={link.url}
-										rel="noreferrer"
-										target="_blank"
-									>
-										{link.name}
-									</a>
-								</li>
+		<>
+			<div className="d-flex teacher-columns">
+				<ul className="list-group list-group-flush link-list">
+					{TEACHER_LINKS_LEFT.map((link) => (
+						<LinkRow key={link.name} {...link} />
+					))}
+				</ul>
+				<ul className="list-group list-group-flush link-list">
+					{TEACHER_LINKS_RIGHT.map((link) => (
+						<LinkRow key={link.name} {...link} />
+					))}
+				</ul>
+			</div>
+			{customLinks.length > 0 && (
+				<>
+					<ul className="list-group list-group-flush">
+						<CustomHeading />
+					</ul>
+					<div className="d-flex teacher-columns">
+						<ul className="list-group list-group-flush link-list">
+							{customLinks.slice(0, half).map((link) => (
+								<LinkRow key={link.id} name={link.name} url={link.url} />
 							))}
-					</>
-				)}
-			</ul>
-			<ul className="list-group list-group-flush">
-				<li className="list-group-item d-flex align-items-center">
-					<img
-						className="mr-2"
-						src={gcal}
-						alt="HCS"
-						height="16px"
-						width="16px"
-					/>
-					<a
-						href="https://calendar.google.com/"
-						rel="noreferrer"
-						target="_blank"
-					>
-						Google Calendar
-					</a>
-				</li>
-				<li className="list-group-item d-flex align-items-center">
-					<img
-						className="mr-2"
-						src={outlook}
-						alt="HCS"
-						height="16px"
-						width="16px"
-					/>
-					<a
-						href="https://outlook.office365.com"
-						rel="noreferrer"
-						target="_blank"
-					>
-						Outlook
-					</a>
-				</li>
-				<li className="list-group-item d-flex align-items-center">
-					<img
-						className="mr-2"
-						src={daybook}
-						alt="HCS"
-						height="16px"
-						width="16px"
-					/>
-					<a
-						href="https://docs.google.com/document/d/1Sgu-3RMNhVYSMuxpoOIR6PlLJXGbs1gcAgxFSVVkgh8/edit"
-						rel="noreferrer"
-						target="_blank"
-					>
-						Daybook
-					</a>
-				</li>
-				<li className="list-group-item d-flex align-items-center">
-					<img
-						className="mr-2"
-						src={classwize}
-						alt="HCS"
-						height="16px"
-						width="16px"
-					/>
-					<a
-						href="https://classroom.au-1.familyzone.io/login"
-						rel="noreferrer"
-						target="_blank"
-					>
-						Classwize Login
-					</a>
-				</li>
-
-				{customLinks.length > 0 &&
-					customLinks.length > Math.ceil(customLinks.length / 2) && (
-						<>
-							{customLinks
-								.slice(Math.ceil(customLinks.length / 2))
-								.map((link) => (
-									<li
-										key={link.id}
-										className="list-group-item d-flex align-items-center"
-									>
-										<div
-											className="mr-2"
-											style={{
-												width: "16px",
-												height: "16px",
-												backgroundColor: "#667eea",
-												borderRadius: "3px",
-												display: "flex",
-												alignItems: "center",
-												justifyContent: "center",
-											}}
-										>
-											<span
-												style={{
-													color: "white",
-													fontSize: "10px",
-													fontWeight: "bold",
-												}}
-											>
-												🔗
-											</span>
-										</div>
-										<a
-											href={link.url}
-											rel="noreferrer"
-											target="_blank"
-										>
-											{link.name}
-										</a>
-									</li>
-								))}
-						</>
-					)}
-			</ul>
-		</div>
+						</ul>
+						<ul className="list-group list-group-flush link-list">
+							{customLinks.slice(half).map((link) => (
+								<LinkRow key={link.id} name={link.name} url={link.url} />
+							))}
+						</ul>
+					</div>
+				</>
+			)}
+		</>
 	);
 };
 
