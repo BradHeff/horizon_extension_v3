@@ -1,8 +1,6 @@
 import { Tab, Tabs } from "react-bootstrap";
-import gcal from "../../assets/images/calendar.png";
 import classwize from "../../assets/images/classwize.png";
 import edupage from "../../assets/images/edupage.png";
-import daybook from "../../assets/images/googledocs.png";
 import canvas from "../../assets/images/icon-16.png";
 import naplan from "../../assets/images/naplan.png";
 import oac from "../../assets/images/oac.png";
@@ -38,13 +36,7 @@ const TEACHER_LINKS_LEFT = [
 ];
 
 const TEACHER_LINKS_RIGHT = [
-	{ name: "Google Calendar", url: "https://calendar.google.com/", icon: gcal },
 	{ name: "Outlook", url: "https://outlook.office365.com", icon: outlook },
-	{
-		name: "Daybook",
-		url: "https://docs.google.com/document/d/1Sgu-3RMNhVYSMuxpoOIR6PlLJXGbs1gcAgxFSVVkgh8/edit",
-		icon: daybook,
-	},
 	{
 		name: "Classwize Login",
 		url: "https://classroom.au-1.familyzone.io/login",
